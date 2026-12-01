@@ -110,6 +110,13 @@ const dict: Record<string, { id: string; en: string }> = {
   'dash.activeCashiers': { id: 'Kasir Aktif', en: 'Active Cashiers' },
   'dash.activeCashiersDesc': { id: 'Kasir terdaftar di outlet ini', en: 'Cashiers registered in this outlet' },
   'dash.recentActivity': { id: 'Aktivitas Terbaru', en: 'Recent Activity' },
+  'dash.pToday': { id: 'Hari Ini', en: 'Today' },
+  'dash.pYesterday': { id: 'Kemarin', en: 'Yesterday' },
+  'dash.pWeek': { id: 'Minggu Ini', en: 'This Week' },
+  'dash.pMonth': { id: 'Bulan Ini', en: 'This Month' },
+  'dash.pAll': { id: 'Semua', en: 'All' },
+  'dash.netRevenue': { id: 'Pendapatan Periode', en: 'Period Revenue' },
+  'dash.allTime': { id: 'sepanjang waktu', en: 'all time' },
   'dash.noSales': { id: 'Belum ada penjualan. Mulai transaksi di menu Kasir.', en: 'No sales yet. Start a transaction in Cashier.' },
 
   // ── Kasir (POS) ──
