@@ -469,6 +469,7 @@ const dict: Record<string, { id: string; en: string }> = {
   'set.tz': { id: 'Zona Waktu Toko', en: 'Store Timezone' },
   'set.lowStockThreshold': { id: 'Batas Stok Minimum Default', en: 'Default Low Stock Threshold' },
   'set.notifStock': { id: 'Tampilkan notifikasi stok menipis', en: 'Show low-stock notifications' },
+  'set.showProductImage': { id: 'Tampilkan gambar produk (Kasir & Produk)', en: 'Show product images (Cashier & Products)' },
 
   // ── Outlet & Tim ──
   'staff.title': { id: 'Outlet & Tim', en: 'Outlets & Team' },

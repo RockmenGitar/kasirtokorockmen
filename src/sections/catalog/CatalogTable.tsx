@@ -13,6 +13,7 @@ interface CatalogTableProps {
   onEditClick: (product: Product) => void;
   onDeleteClick: (productId: string) => void;
   categories?: Category[];
+  showImages?: boolean;
 }
 
 function TableImage({ src, alt }: { src: string; alt: string }) {
@@ -38,7 +39,8 @@ export default function CatalogTable({
   products,
   onEditClick,
   onDeleteClick,
-  categories = []
+  categories = [],
+  showImages = true
 }: CatalogTableProps) {
   const { t } = useI18n();
 
@@ -79,7 +81,7 @@ export default function CatalogTable({
                   {/* Details with image */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <TableImage src={p.image_url} alt={p.name} />
+                      {showImages && <TableImage src={p.image_url} alt={p.name} />}
                       <div>
                         <span className="text-xs font-bold text-slate-800 block leading-tight">{p.name}</span>
                         <span className="text-[10px] text-slate-400 font-medium">{p.unit || 'pcs'}</span>

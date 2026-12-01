@@ -9,6 +9,7 @@ interface CatalogGridProps {
   onEditClick: (product: Product) => void;
   onDeleteClick: (productId: string) => void;
   categories?: Category[];
+  showImages?: boolean;
 }
 
 
@@ -20,11 +21,12 @@ const statusColors: Record<string, { bg: string; text: string; dot: string }> = 
   'Out of Stock': { bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' },
 };
 
-function ProductCard({ product, onEditClick, onDeleteClick, categories }: {
+function ProductCard({ product, onEditClick, onDeleteClick, categories, showImages }: {
   product: Product;
   onEditClick: (product: Product) => void;
   onDeleteClick: (productId: string) => void;
   categories: Category[];
+  showImages: boolean;
 }) {
   const { t } = useI18n();
   const [imgError, setImgError] = useState(false);
@@ -34,7 +36,8 @@ function ProductCard({ product, onEditClick, onDeleteClick, categories }: {
   return (
     <div className="group bg-white border border-slate-100/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-slate-200/50 hover:border-slate-200/80 transition-all duration-300 flex flex-col hover:-translate-y-0.5">
 
-      {/* Product Image */}
+      {/* Product Image (bila diaktifkan di Pengaturan) */}
+      {showImages && (
       <div className="relative h-44 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
         {product.image_url && !imgError ? (
           <img
@@ -79,6 +82,7 @@ function ProductCard({ product, onEditClick, onDeleteClick, categories }: {
           </button>
         </div>
       </div>
+      )}
 
       {/* Product Info */}
       <div className="p-4 flex-1 flex flex-col">
@@ -110,7 +114,7 @@ function ProductCard({ product, onEditClick, onDeleteClick, categories }: {
   );
 }
 
-export default function CatalogGrid({ products, onEditClick, onDeleteClick, categories = [] }: CatalogGridProps) {
+export default function CatalogGrid({ products, onEditClick, onDeleteClick, categories = [], showImages = true }: CatalogGridProps) {
   if (products.length === 0) {
     return (
       <div className="bg-white border border-slate-100 rounded-2xl p-16 text-center">
@@ -132,6 +136,7 @@ export default function CatalogGrid({ products, onEditClick, onDeleteClick, cate
           onEditClick={onEditClick}
           onDeleteClick={onDeleteClick}
           categories={categories}
+          showImages={showImages}
         />
       ))}
     </div>

@@ -34,6 +34,7 @@ interface ProductGridProps {
   onAddToCart: (product: Product) => void;
   onScanCode?: (code: string) => void;
   categories?: Category[];
+  showImages?: boolean;
 }
 
 export default function ProductGrid({
@@ -44,7 +45,8 @@ export default function ProductGrid({
   setSearchQuery,
   onAddToCart,
   onScanCode,
-  categories = []
+  categories = [],
+  showImages = true,
 }: ProductGridProps) {
   const { t } = useI18n();
 
@@ -139,24 +141,39 @@ export default function ProductGrid({
                 }`}
               >
                 <div>
-                  {/* Photo with floating tags */}
-                  <div className="h-32 w-full rounded-2xl overflow-hidden relative border border-slate-50 shadow-inner bg-slate-50 bg-gradient-to-br from-slate-100 to-indigo-50/20">
-                    <ProductImage src={p.image_url} alt={p.name} />
-                    
-                    {/* Floating stock pill */}
-                    <span className={`absolute top-3 left-3 px-2 py-0.5 rounded-lg text-[9px] font-extrabold uppercase tracking-wide shadow-xs ${
-                      isOutOfStock 
-                        ? 'bg-rose-500 text-white' 
-                        : p.stock_status === 'Low Stock'
-                          ? 'bg-amber-500 text-white'
-                          : 'bg-indigo-600 text-white'
-                    }`}>
-                      {isOutOfStock ? t('pos.soldOut') : `${t('pos.stockLeft')} ${p.stock_quantity}`}
-                    </span>
-                  </div>
-
-                  {/* Text details */}
-                  <h3 className="font-extrabold text-slate-800 text-sm mt-3 leading-snug">{p.name}</h3>
+                  {showImages ? (
+                    <div>
+                      {/* Photo with floating tags */}
+                      <div className="h-32 w-full rounded-2xl overflow-hidden relative border border-slate-50 shadow-inner bg-slate-50 bg-gradient-to-br from-slate-100 to-indigo-50/20">
+                        <ProductImage src={p.image_url} alt={p.name} />
+                        <span className={`absolute top-3 left-3 px-2 py-0.5 rounded-lg text-[9px] font-extrabold uppercase tracking-wide shadow-xs ${
+                          isOutOfStock
+                            ? 'bg-rose-500 text-white'
+                            : p.stock_status === 'Low Stock'
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-indigo-600 text-white'
+                        }`}>
+                          {isOutOfStock ? t('pos.soldOut') : `${t('pos.stockLeft')} ${p.stock_quantity}`}
+                        </span>
+                      </div>
+                      <h3 className="font-extrabold text-slate-800 text-sm mt-3 leading-snug">{p.name}</h3>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-start justify-between gap-2 min-h-[2.5rem]">
+                        <h3 className="font-extrabold text-slate-800 text-base leading-snug">{p.name}</h3>
+                        <span className={`shrink-0 px-2 py-0.5 rounded-lg text-[9px] font-extrabold uppercase tracking-wide ${
+                          isOutOfStock
+                            ? 'bg-rose-500 text-white'
+                            : p.stock_status === 'Low Stock'
+                              ? 'bg-amber-100 text-amber-700'
+                              : 'bg-indigo-50 text-indigo-600'
+                        }`}>
+                          {isOutOfStock ? t('pos.soldOut') : `${t('pos.stockLeft')} ${p.stock_quantity}`}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Footer price */}

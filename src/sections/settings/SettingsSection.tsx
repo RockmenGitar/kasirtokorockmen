@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, Loader2, Receipt, CreditCard, Bell, Clock, Check, RefreshCw, Copy } from 'lucide-react';
+import { Save, Loader2, Receipt, CreditCard, Bell, Clock, Check, RefreshCw, Copy, Image as ImageIcon } from 'lucide-react';
 import { dbService, DEFAULT_STORE_SETTINGS } from '../../lib/db';
 import type { StoreSettings, Store } from '../../lib/db';
 import { useI18n } from '../../lib/i18n';
@@ -197,6 +197,12 @@ export default function SettingsSection({ storeId, refreshTrigger, triggerRefres
           <label className="flex items-center gap-2.5 cursor-pointer">
             <input type="checkbox" checked={settings.notification_stock} onChange={e => set('notification_stock', e.target.checked)} className="h-4 w-4 rounded accent-indigo-600" />
             <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5"><Bell className="h-3.5 w-3.5 text-slate-400" /> {t('set.notifStock')}</span>
+          </label>
+          <label className="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" checked={settings.show_product_image !== false} onChange={e => set('show_product_image', e.target.checked)} className="h-4 w-4 rounded accent-indigo-600 mt-0.5" />
+            <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+              <ImageIcon className="h-3.5 w-3.5 text-slate-400" /> {t('set.showProductImage')}
+            </span>
           </label>
         </div>
       </Card>

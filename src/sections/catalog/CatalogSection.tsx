@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Package, Plus, LayoutGrid, List, Search, TrendingUp, AlertTriangle, XCircle, ShoppingBag } from 'lucide-react';
 import { dbService } from '../../lib/db';
-import type { Product, Category } from '../../lib/db';
+import type { Product, Category, StoreSettings } from '../../lib/db';
 import { useStoreData } from '../../hooks/useStoreData';
 import { useI18n } from '../../lib/i18n';
 import HelpBadge from '../../components/ui/HelpBadge';
@@ -27,6 +27,10 @@ export default function CatalogSection({ storeId, refreshTrigger, triggerRefresh
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+
+  useEffect(() => { dbService.getSettings(storeId).then(setSettings).catch(() => {}); }, [storeId]);
+  const showImages = settings?.show_product_image !== false;
 
   // Modals active states
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -230,6 +234,7 @@ export default function CatalogSection({ storeId, refreshTrigger, triggerRefresh
           onEditClick={handleEditClick}
           onDeleteClick={handleDeleteClick}
           categories={categories}
+          showImages={showImages}
         />
       ) : (
         <CatalogTable
@@ -241,6 +246,7 @@ export default function CatalogSection({ storeId, refreshTrigger, triggerRefresh
           onEditClick={handleEditClick}
           onDeleteClick={handleDeleteClick}
           categories={categories}
+          showImages={showImages}
         />
       )}
 

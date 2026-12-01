@@ -460,6 +460,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
           onAddToCart={handleAddToCart}
           onScanCode={handleBarcodeScan}
           categories={categories}
+          showImages={settings.show_product_image !== false}
         />
       </div>
 

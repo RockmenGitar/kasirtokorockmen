@@ -216,6 +216,7 @@ export interface StoreSettings {
   low_stock_threshold: number;
   payment_methods: string[];
   notification_stock: boolean;
+  show_product_image: boolean;  // tampilkan gambar produk di Kasir & Produk
 }
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
@@ -231,6 +232,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   low_stock_threshold: 5,
   payment_methods: ['Cash', 'QRIS', 'Transfer', 'Kasbon'],
   notification_stock: true,
+  show_product_image: true,
 };
 
 export interface Cashier {
