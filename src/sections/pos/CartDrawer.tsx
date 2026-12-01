@@ -103,6 +103,7 @@ export default function CartDrawer({
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
   const [openItemDiscount, setOpenItemDiscount] = useState<Record<string, boolean>>({});
   const [showDiscount, setShowDiscount] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const toggleNote = (id: string) => setOpenNotes(prev => ({ ...prev, [id]: !prev[id] }));
   const toggleItemDiscount = (id: string) => setOpenItemDiscount(prev => ({ ...prev, [id]: !prev[id] }));
@@ -381,15 +382,52 @@ export default function CartDrawer({
           >
             <Pause className="h-4 w-4" />
           </button>
-          <button
-            onClick={onCheckout}
-            disabled={cart.length === 0}
-            className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-md shadow-indigo-200 transition-all cursor-pointer hover:scale-[1.01]"
-          >
-            <span>{t('pos.pay')}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          {confirming ? (
+            <div className="flex-1 flex gap-2">
+              <button
+                onClick={() => setConfirming(false)}
+                className="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold py-3 rounded-2xl text-xs cursor-pointer transition-all"
+              >
+                {t('pos.checkAgain')}
+              </button>
+              <button
+                onClick={() => { setConfirming(false); onCheckout(); }}
+                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-200 transition-all cursor-pointer hover:scale-[1.01]"
+              >
+                <span>{t('pos.confirmPay')}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setConfirming(true)}
+              disabled={cart.length === 0}
+              className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-md shadow-indigo-200 transition-all cursor-pointer hover:scale-[1.01]"
+            >
+              <span>{t('pos.pay')}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
+
+        {/* Konfirmasi pesanan */}
+        {confirming && cart.length > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mt-2 animate-fadeIn">
+            <p className="text-xs font-extrabold text-amber-800 mb-2">{t('pos.confirmTitle')}</p>
+            <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
+              {cart.map(item => (
+                <div key={item.product.id} className="flex justify-between text-[11px] font-semibold text-slate-600">
+                  <span className="truncate mr-2">{item.quantity}× {item.product.name}</span>
+                  <span className="shrink-0">Rp {fmt(item.product.price * item.quantity - (item.discount || 0))}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between text-xs font-extrabold text-slate-800 pt-2 mt-2 border-t border-amber-200">
+              <span>{t('common.total')}</span>
+              <span>Rp {fmt(totals.grandTotal)}</span>
+            </div>
+          </div>
+        )}
 
       </div>
     </div>
