@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { dbService, DEFAULT_STORE_SETTINGS } from '../../lib/db';
-import type { Product, ProductVariant, Transaction, Category, UserProfile, Customer, StoreSettings, Promo } from '../../lib/db';
+import type { Product, ProductVariant, Transaction, Category, UserProfile, Customer, StoreSettings, Promo, ProductPackage } from '../../lib/db';
 import { useStoreData } from '../../hooks/useStoreData';
 import { calcPosTotals } from '../../lib/posCalc';
 import { useI18n } from '../../lib/i18n';
@@ -8,12 +8,13 @@ import { useI18n } from '../../lib/i18n';
 import ProductGrid from './ProductGrid';
 import CartDrawer, { type CartItem } from './CartDrawer';
 import OrderSuccessModal from '../../components/modal/OrderSuccessModal';
+import CheckoutConfirmModal from '../../components/modal/CheckoutConfirmModal';
 import BarcodeScannerModal from '../../components/modal/BarcodeScannerModal';
 import { useBarcodeScanner } from '../../lib/barcode/useBarcodeScanner';
 import { findBarcodeMatches } from '../../lib/barcode/lookup';
 import { beepSuccess, beepError } from '../../lib/barcode/beep';
 import HelpBadge from '../../components/ui/HelpBadge';
-import { Camera } from 'lucide-react';
+import { Camera, Package } from 'lucide-react';
 
 interface POSSectionProps {
   storeId: number;
@@ -47,8 +48,11 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
 
   const [activePromos, setActivePromos] = useState<Promo[]>([]);
   const [selectedPromoId, setSelectedPromoId] = useState('');
+  const [packages, setPackages] = useState<ProductPackage[]>([]);
+  const [activePackageTitle, setActivePackageTitle] = useState('');
 
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null);
 
   const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -64,6 +68,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
 
   useEffect(() => {
     dbService.getActivePromos(storeId).then(setActivePromos).catch(() => {});
+    dbService.getPackages(storeId).then(list => setPackages(list.filter(p => p.active !== false))).catch(() => {});
   }, [storeId, refreshTrigger]);
 
   useEffect(() => {
@@ -140,6 +145,38 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
     showScanFeedback('ok', `${product.name}${variant ? ` (${variant.name})` : ''} ditambahkan`);
   }, []);
 
+  // Tambah seluruh isi template paket ke keranjang + set judul & diskon paket.
+  const handleApplyPackage = (pkg: ProductPackage) => {
+    setCart(prev => {
+      let next = [...prev];
+      for (const pi of pkg.items) {
+        const product = products.find(p => p.id === pi.product_id);
+        if (!product || product.stock_quantity <= 0) continue;
+        const exists = next.find(i => i.product.id === product.id);
+        if (exists) {
+          next = next.map(i => i.product.id === product.id
+            ? { ...i, quantity: Math.min(product.stock_quantity, i.quantity + pi.quantity) }
+            : i);
+        } else {
+          next.push({ product, quantity: Math.min(product.stock_quantity, pi.quantity) });
+        }
+      }
+      return next;
+    });
+    setActivePackageTitle(pkg.name);
+    setSelectedPromoId('');
+    beepSuccess();
+    showScanFeedback('ok', `${pkg.name} ditambahkan`);
+  };
+
+  // Diskon dari paket aktif (nominal atau persen dari subtotal).
+  const packageDiscount = useMemo(() => {
+    const pkg = packages.find(p => p.name === activePackageTitle);
+    if (!pkg) return 0;
+    const rawSubtotal = cart.reduce((s, i) => s + i.product.price * i.quantity - (i.discount || 0), 0);
+    return pkg.discount_type === 'percentage' ? Math.round(rawSubtotal * (pkg.discount_value / 100)) : pkg.discount_value;
+  }, [packages, activePackageTitle, cart]);
+
   // Barcode cocok dengan beberapa varian → minta pilih.
   const [variantPicker, setVariantPicker] = useState<{ product: Product; variants: ProductVariant[] } | null>(null);
 
@@ -212,7 +249,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
     return Math.round(rawSubtotal * (pct / 100));
   }, [customers, customerId, cart]);
 
-  const effectiveTransactionDiscount = transactionDiscount + promoDiscount + customerDiscount;
+  const effectiveTransactionDiscount = transactionDiscount + promoDiscount + customerDiscount + packageDiscount;
 
   const totals = useMemo(
     () => calcPosTotals(
@@ -230,6 +267,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
     setTransactionDiscount(0);
     setPaidAmount(0);
     setSelectedPromoId('');
+    setActivePackageTitle('');
   };
 
   // Dipanggil saat popup pembayaran ditutup: barulah keranjang dikosongkan.
@@ -253,7 +291,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
     }
   };
 
-  const handleCheckoutSubmit = async () => {
+  const handleCheckoutSubmit = async (usePkgTitle = false) => {
     if (cart.length === 0) return;
 
     const isKasbon = paymentMethod === 'Kasbon';
@@ -298,6 +336,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
       paid_amount: isKasbon ? 0 : (paymentMethod === 'Cash' ? (paidAmount || totals.grandTotal) : totals.grandTotal),
       change_amount: paymentMethod === 'Cash' ? totals.change : 0,
       store_id: storeId,
+      package_title: usePkgTitle && activePackageTitle ? activePackageTitle : undefined,
       items,
     };
 
@@ -388,6 +427,30 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
           </div>
         </div>
 
+        {/* Template paket */}
+        {packages.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {packages.map(pkg => (
+              <button
+                key={pkg.id}
+                onClick={() => handleApplyPackage(pkg)}
+                className="flex items-center gap-2 bg-white border border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 rounded-xl px-3.5 py-2.5 cursor-pointer transition-all text-left"
+                title={`${pkg.items.length} produk`}
+              >
+                <span className="h-8 w-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                  <Package className="h-4 w-4" />
+                </span>
+                <span>
+                  <span className="block text-xs font-bold text-slate-800 leading-tight">{pkg.name}</span>
+                  <span className="block text-[10px] text-slate-400 font-medium">
+                    {pkg.items.length} produk{pkg.discount_value > 0 ? ` · diskon ${pkg.discount_type === 'percentage' ? `${pkg.discount_value}%` : `Rp ${new Intl.NumberFormat('id-ID').format(pkg.discount_value)}`}` : ''}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <ProductGrid
           products={products.filter(p => p.active !== false)}
           activeCategory={activeCategory}
@@ -423,7 +486,7 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
           setTransactionDiscount={setTransactionDiscount}
           paidAmount={paidAmount}
           setPaidAmount={setPaidAmount}
-          onCheckout={handleCheckoutSubmit}
+          onCheckout={() => setIsConfirmOpen(true)}
           onHold={handleHold}
           totals={totals}
         />
@@ -469,11 +532,26 @@ export default function POSSection({ storeId, refreshTrigger, triggerRefresh, cu
             setTransactionDiscount={setTransactionDiscount}
             paidAmount={paidAmount}
             setPaidAmount={setPaidAmount}
-            onCheckout={() => { setIsMobileCartOpen(false); handleCheckoutSubmit(); }}
+            onCheckout={() => { setIsMobileCartOpen(false); setIsConfirmOpen(true); }}
             onHold={handleHold}
             totals={totals}
           />
         </div>
+      )}
+
+      {isConfirmOpen && (
+      <CheckoutConfirmModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        items={cart.map(i => ({ name: i.product.name, quantity: i.quantity, price: i.product.price, discount: i.discount }))}
+        total={totals.grandTotal}
+        packageTitle={activePackageTitle || undefined}
+        onAddMore={() => setIsConfirmOpen(false)}
+        onConfirm={(useTitle) => {
+          setIsConfirmOpen(false);
+          handleCheckoutSubmit(useTitle);
+        }}
+      />
       )}
 
       <OrderSuccessModal

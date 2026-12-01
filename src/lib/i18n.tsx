@@ -160,9 +160,12 @@ const dict: Record<string, { id: string; en: string }> = {
   'pay.thanks': { id: 'Terima kasih atas kunjungan Anda!', en: 'Thank you for your visit!' },
   'pay.print': { id: 'Cetak Struk', en: 'Print Receipt' },
   'pay.newOrder': { id: 'Transaksi Baru', en: 'New Transaction' },
-  'pos.confirmTitle': { id: 'Periksa dulu — apakah pesanan sudah benar?', en: 'Please check — is the order correct?' },
+  'pos.confirmTitle': { id: 'Periksa Pesanan', en: 'Review Order' },
+  'pos.confirmSubtitle': { id: 'Apakah pesanan sudah benar?', en: 'Is the order correct?' },
   'pos.checkAgain': { id: 'Periksa Lagi', en: 'Check Again' },
   'pos.confirmPay': { id: 'Ya, Sudah Benar', en: 'Yes, Correct' },
+  'pos.addMoreProduct': { id: 'Tambah Produk Lagi', en: 'Add More Products' },
+  'pos.usePackageTitle': { id: 'Gunakan judul paket pada struk', en: 'Use package title on the receipt' },
 
   // ── Penjualan (Invoices) ──
   'inv.title': { id: 'Penjualan', en: 'Sales' },

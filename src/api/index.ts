@@ -10,6 +10,7 @@ export { receiveService } from './receive';
 export { expenseService } from './expenses';
 export { customerService } from './customers';
 export { promoService } from './promos';
+export { packageService } from './packages';
 export { shiftService } from './shifts';
 export { refundService } from './refunds';
 export { debtService } from './debts';
@@ -25,6 +26,7 @@ import { receiveService } from './receive';
 import { expenseService } from './expenses';
 import { customerService } from './customers';
 import { promoService } from './promos';
+import { packageService } from './packages';
 import { shiftService } from './shifts';
 import { refundService } from './refunds';
 import { debtService } from './debts';
@@ -78,6 +80,12 @@ export const dbService = {
   addPromo:            promoService.addPromo.bind(promoService),
   updatePromo:         promoService.updatePromo.bind(promoService),
   deletePromo:         promoService.deletePromo.bind(promoService),
+
+  // packages
+  getPackages:         packageService.getPackages.bind(packageService),
+  addPackage:          packageService.addPackage.bind(packageService),
+  updatePackage:       packageService.updatePackage.bind(packageService),
+  deletePackage:       packageService.deletePackage.bind(packageService),
 
   // shifts
   getShifts:           shiftService.getShifts.bind(shiftService),

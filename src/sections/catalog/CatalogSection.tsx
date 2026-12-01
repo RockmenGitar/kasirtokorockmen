@@ -12,6 +12,7 @@ import CatalogTable from './CatalogTable';
 import EditProductModal from '../../components/modal/EditProductModal';
 import AddProductModal from '../../components/modal/AddProductModal';
 import CategoryManager from './CategoryManager';
+import PackageManager from './PackageManager';
 
 interface CatalogSectionProps {
   storeId: number;
@@ -148,6 +149,14 @@ export default function CatalogSection({ storeId, refreshTrigger, triggerRefresh
           onRefresh={triggerRefresh}
         />
       </div>
+
+      {/* Template Paket */}
+      <PackageManager
+        storeId={storeId}
+        refreshTrigger={refreshTrigger}
+        products={products}
+        onRefresh={triggerRefresh}
+      />
 
       {/* FILTER, SEARCH & VIEW TOGGLE */}
       <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">

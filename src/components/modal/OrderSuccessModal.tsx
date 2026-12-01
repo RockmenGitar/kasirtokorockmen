@@ -101,6 +101,7 @@ export default function OrderSuccessModal({ isOpen, onClose, transaction, storeI
         <div class="row"><span class="label">Customer</span><span style="font-weight:700">${transaction.customer_name}</span></div>
         ${transaction.cashier_name ? `<div class="row"><span class="label">Kasir</span><span style="font-weight:700">${transaction.cashier_name}</span></div>` : ''}
         <div class="row"><span class="label">Pembayaran</span><span style="font-weight:700">${transaction.payment_method}</span></div>
+        ${transaction.package_title ? `<div class="row"><span class="label">Paket</span><span style="font-weight:700">${transaction.package_title}</span></div>` : ''}
       </div>
       <hr>
       <div style="font-size:8px;color:#aaa;font-weight:700;letter-spacing:1px;margin-bottom:6px">DETAIL PESANAN</div>
@@ -152,6 +153,12 @@ export default function OrderSuccessModal({ isOpen, onClose, transaction, storeI
             <span>{t('pay.customer')}</span>
             <span className="font-bold text-slate-700">{transaction.customer_name}</span>
           </div>
+          {transaction.package_title && (
+            <div className="flex justify-between font-semibold text-slate-500">
+              <span>Paket</span>
+              <span className="font-extrabold text-amber-700">{transaction.package_title}</span>
+            </div>
+          )}
           <div className="flex justify-between font-semibold text-slate-500">
             <span>{t('pay.method')}</span>
             <span className="font-extrabold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md text-[10px] uppercase">

@@ -68,6 +68,26 @@ export interface Transaction {
   items: TransactionItem[];
   store_id: number;
   shift_id?: string;
+  package_title?: string;   // judul template paket (bila dipakai di struk)
+}
+
+export interface PackageItem {
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  price: number;
+  cost?: number;
+}
+
+export interface ProductPackage {
+  id: string;
+  created_at?: string;
+  name: string;                 // judul paket, mis. "Gitar Custom 500K"
+  items: PackageItem[];         // produk dalam paket
+  discount_type: 'nominal' | 'percentage';
+  discount_value: number;
+  active: boolean;
+  store_id: number;
 }
 
 export interface StockMovement {
